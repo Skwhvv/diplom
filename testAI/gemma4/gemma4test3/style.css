@@ -1,0 +1,394 @@
+/* 
+  СВІЖЕ ОНОВЛЕННЯ ДИЗАЙНУ: Використовуємо Flexbox та змінну кольору для елегантності.
+*/
+
+/* Глобальні змінні та стилі */
+:root {
+    --primary-color: #4a90e2; /* Основний колір: синій */
+    --secondary-color: #f4f7f9; /* Фон */
+    --text-dark: #333;
+    --text-light: #666;
+    --success-color: #50e3c2; /* Колір успіху (завершено) */
+    --danger-color: #ff6b6b; /* Колір небезпеки (видалити) */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--secondary-color);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+/* КОНТЕЙНЕР ТА ХЕДЕР */
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+header {
+    background-color: #fff;
+    padding: 30px 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+header h1 {
+    color: var(--primary-color);
+    font-size: 2.5em;
+    margin-bottom: 5px;
+}
+
+/* ФЛЕКСБЛОК (СЕТКА) */
+.workflow-grid {
+    display: flex;
+    gap: 30px;
+}
+
+/* СТРОНКА ВВЕДЕННЯ (ASIDE) */
+.input-panel {
+    flex: 1; /* займає приблизно 1/3 ширини */
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    height: fit-content; /* Важливо, щоб не тягнути весь простір */
+}
+
+.input-panel h2 {
+    margin-bottom: 25px;
+    color: var(--text-dark);
+}
+
+/* ФОРМА */
+#task-form input,
+#task-form textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1em;
+    transition: border-color 0.2s;
+}
+
+#task-form input:focus,
+#task-form textarea:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+}
+
+/* КНОПКИ */
+.add-button {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.add-button:hover {
+    background-color: #3a78c0;
+}
+
+/* СТРОНКА ЗАВДАНЬ (MAIN) */
+.task-list-container {
+    flex: 2; /* займає приблизно 2/3 ширини */
+}
+
+.task-list-container h2 {
+    margin-bottom: 20px;
+    color: var(--text-dark);
+}
+
+.tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ІНДИВІДУАЛЬНА ЗАПИСЬ ЗАВДАННЯ */
+.task-item {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid var(--primary-color);
+    transition: transform 0.2s;
+}
+
+.task-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+}
+
+.task-content {
+    flex-grow: 1;
+    margin-right: 20px;
+}
+
+.task-item h3 {
+    font-size: 1.3em;
+    margin-bottom: 5px;
+    color: var(--text-dark);
+}
+
+.task-item p {
+    color: var(--text-light);
+    margin-bottom: 10px;
+}
+
+/* СТАТУС: ЗАВЕРШЕНО */
+.completed {
+    border-left: 5px solid var(--success-color) !important;
+    opacity: 0.7;
+}
+
+.completed h3, .completed p {
+    text-decoration: line-through;
+    color: #999;
+}
+
+/* КНОПКИ ДІЇ */
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.action-button {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    font-size: 0.9em;
+    display: flex;
+    align-items: center;
+}
+
+.complete-btn {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.complete-btn:hover {
+    background-color: #43c4a6;
+}
+
+.delete-btn {
+    background-color: #eee;
+    color: var(--danger-color);
+    transition: background-color 0.2s;
+}
+
+.delete-btn:hover {
+    background-color: #ffdada;
+}
+
+/* СТАН ПО РОЗЯЗІ: ПУСТЫЙ */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    background-color: #fff;
+    border: 1px dashed #ddd;
+    border-radius: 10px;
+    color: var(--text-light);
+    font-style: italic;
+}
+
+/* ФУТЕР */
+footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 50px;
+    border-top: 1px solid #eee;
+    color: var(--text-light);
+}
+
+
+/* АДАПТИВНІСТЬ (Для мобільних пристроїв) */
+@media (max-width: 850px) {
+    .workflow-grid {
+        flex-direction: column;
+    }
+
+    .input-panel,
+    .task-list-container {
+        flex: 1 1 100%; /* Обидві колонки займають 100% ширини */
+    }
+
+    header h1 {
+        font-size: 2em;
+    }
+}
+
+@media (max-width: 500px) {
+    .task-item {
+        flex-wrap: wrap;
+        padding: 15px;
+    }
+
+    .task-content {
+        margin-right: 0;
+        margin-bottom: 10px;
+        flex-basis: 100%; /* Текст займає всю ширину */
+    }
+
+    .task-actions {
+        width: 100%; /* Кнопки займають всю ширину */
+        justify-content: flex-end;
+    }
+
+    .action-button {
+        flex-basis: 45%;
+    }
+/* Базові стилі */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7fa;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #5c6bc0; /* Колір шапки */
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5em;
+}
+
+main {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+h2 {
+    color: #5c6bc0;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+}
+
+/* --- Секція Додавання Завдання --- */
+.add-task-section {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.task-form label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.task-form input[type="text"],
+.task-form textarea {
+    width: calc(100% - 22px);
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1em;
+    resize: vertical;
+}
+
+.task-form button {
+    background-color: #4caf50; /* Зелений колір кнопки */
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: background-color 0.3s;
+    float: none;
+    margin-top: 10px;
+}
+
+.task-form button:hover {
+    background-color: #45a049;
+}
+
+/* --- Список Завдань --- */
+.task-item {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.task-item h4 {
+    margin-top: 0;
+    color: #333;
+}
+
+.task-item p {
+    color: #666;
+    margin-bottom: 15px;
+}
+
+/* --- Вкладені стилі для роботи з кнопками в JS --- */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Спеціальні стилі, які створюються JS для імітації елементів */
+.task-item.completed .action-buttons {
+    opacity: 0.6;
+}
+
+/* Стили для елементів, які відображаються у секції "Завдання" */
+.task-item {
+    /* Тут ми просто використовуємо цей клас для візуального відображення */
+    margin-bottom: 15px;
+}
+
+/* --- Стилі для візуалізації стану завершення (використовується JS) --- */
+.task-item.completed {
+    border-left: 5px solid #2196F3;
+    background-color: #f1f8e9;
+    opacity: 0.8;
+}
+
+.task-item.completed h4 {
+    text-decoration: line-through;
+    color: #9e9e9e;
+}
+
+}

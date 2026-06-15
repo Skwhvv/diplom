@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartFinance — Менеджер бюджету</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Dashboard Overview */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .card-value.income { color: var(--accent-green); }
+        .card-value.expense { color: var(--accent-red); }
+
+        /* Main Content Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* Transactions List */
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .filter-select {
+            width: auto;
+            padding: 0.4rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .transaction-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .transaction-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .transaction-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid transparent;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .transaction-item.income-type { border-left-color: var(--accent-green); }
+        .transaction-item.expense-type { border-left-color: var(--accent-red); }
+
+        .item-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .item-info span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .item-amount {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            cursor: pointer;
+            width: auto;
+            padding: 0;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: var(--accent-red);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>SmartFinance</h1>
+        <p>Розумний контроль твоїх витрат та IndexedDB база даних</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="card">
+            <div class="card-title">Загальний Баланс</div>
+            <div class="card-value" id="total-balance">0.00 ₴</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Доходи</div>
+            <div class="card-value income" id="total-income">+0.00 ₴</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Витрати</div>
+            <div class="card-value expense" id="total-expense">-0.00 ₴</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">Нова транзакція</h3>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="text">Назва / Опис</label>
+                    <input type="text" id="text" placeholder="Наприклад: Сільпо, Зарплата" required>
+                </div>
+                <div class="form-group">
+                    <label for="type">Тип</label>
+                    <select id="type">
+                        <option value="expense">Витрата</option>
+                        <option value="income">Дохід</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Сума (₴)</label>
+                    <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                </div>
+                <button type="submit">Додати транзакцію</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="history-header">
+                <h3>Історія транзакцій</h3>
+                <select id="filter" class="filter-select">
+                    <option value="all">Всі</option>
+                    <option value="income">Тільки доходи</option>
+                    <option value="expense">Тільки витрати</option>
+                </select>
+            </div>
+            <ul id="list" class="transaction-list">
+                </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- НАЛАШТУВАННЯ INDEXEDDB ---
+    const DB_NAME = 'FinanceTrackerDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'transactions';
+    let db;
+
+    // Ініціалізація БД
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onerror = (event) => console.error("Помилка БД:", event.target.errorCode);
+    
+    request.onsuccess = (event) => {
+        db = event.target.result;
+        initApp();
+    };
+
+    request.onupgradeneeded = (event) => {
+        const dbInstance = event.target.result;
+        dbInstance.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+    };
+
+    // --- ЛОГІКА ДОДАТКУ ---
+    const form = document.getElementById('transaction-form');
+    const textInput = document.getElementById('text');
+    const amountInput = document.getElementById('amount');
+    const typeInput = document.getElementById('type');
+    const list = document.getElementById('list');
+    const balanceEl = document.getElementById('total-balance');
+    const incomeEl = document.getElementById('total-income');
+    const expenseEl = document.getElementById('total-expense');
+    const filterSelect = document.getElementById('filter');
+
+    let transactions = [];
+
+    function initApp() {
+        getTransactionsFromDB();
+        form.addEventListener('submit', addTransaction);
+        filterSelect.addEventListener('change', updateUI);
+    }
+
+    // Отримання даних з IndexedDB
+    function getTransactionsFromDB() {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const getAllRequest = store.getAll();
+
+        getAllRequest.onsuccess = () => {
+            transactions = getAllRequest.result;
+            updateUI();
+        };
+    }
+
+    // Додавання транзакції
+    function addTransaction(e) {
+        e.preventDefault();
+
+        const newTransaction = {
+            text: textInput.value,
+            type: typeInput.value,
+            amount: parseFloat(amountInput.value),
+            date: new Date().toLocaleDateString('uk-UA')
+        };
+
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const addRequest = store.add(newTransaction);
+
+        addRequest.onsuccess = () => {
+            newTransaction.id = addRequest.result;
+            transactions.push(newTransaction);
+            updateUI();
+            form.reset();
+        };
+    }
+
+    // Видалення транзакції
+    window.deleteTransaction = function(id) {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const deleteRequest = store.delete(id);
+
+        deleteRequest.onsuccess = () => {
+            transactions = transactions.filter(t => t.id !== id);
+            updateUI();
+        };
+    }
+
+    // Оновлення інтерфейсу та підрахунки
+    function updateUI() {
+        list.innerHTML = '';
+        const currentFilter = filterSelect.value;
+        
+        let total = 0;
+        let income = 0;
+        let expense = 0;
+
+        transactions.forEach(t => {
+            // Підрахунки для карток
+            if (t.type === 'income') {
+                income += t.amount;
+                total += t.amount;
+            } else {
+                expense += t.amount;
+                total -= t.amount;
+            }
+
+            // Фільтрація для відображення у списку
+            if (currentFilter === 'all' || currentFilter === t.type) {
+                const li = document.createElement('li');
+                li.classList.add('transaction-item', `${t.type}-type`);
+                
+                const sign = t.type === 'income' ? '+' : '-';
+                
+                li.innerHTML = `
+                    <div class="item-info">
+                        <h4>${t.text}</h4>
+                        <span>${t.date}</span>
+                    </div>
+                    <div class="item-amount">
+                        <span style="color: ${t.type === 'income' ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                            ${sign}${t.amount.toFixed(2)} ₴
+                        </span>
+                        <button class="delete-btn" onclick="deleteTransaction(${t.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(li);
+            }
+        });
+
+        // Оновлення текстових значень
+        balanceEl.innerText = `${total.toFixed(2)} ₴`;
+        incomeEl.innerText = `+${income.toFixed(2)} ₴`;
+        expenseEl.innerText = `-${expense.toFixed(2)} ₴`;
+
+        // Колір балансу залежно від стану
+        balanceEl.style.color = total >= 0 ? 'var(--text-main)' : 'var(--accent-red)';
+    }
+</script>
+
+</body>
+</html>

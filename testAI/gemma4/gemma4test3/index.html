@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IdeaFlow - Ваш Центр Ідей</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Підключення Font Awesome для іконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-bolt"></i> IdeaFlow</h1>
+            <p>Організація ідей та завдань у одному місці.</p>
+        </header>
+
+        <div class="workflow-grid">
+            
+            <!-- Ліва колонка: Введення даних -->
+            <aside class="input-panel">
+                <h2>Додати нову ідею/завдання</h2>
+                <form id="task-form">
+                    <input type="text" id="task-title" placeholder="Назва завдання (наприклад, Розробити сайт)" required>
+                    <textarea id="task-description" placeholder="Детальний опис або нотатка..."></textarea>
+                    <button type="submit" class="add-button"><i class="fas fa-plus"></i> Додати в план</button>
+                </form>
+            </aside>
+
+            <!-- Основний контент: Список завдань -->
+            <main class="task-list-container">
+                <h2>Ваші Завдання та Ідеї</h2>
+                <div id="tasks-list" class="tasks-list">
+                    <!-- Тут будуть додаватися елементи завдань за допомогою JavaScript -->
+                    <p class="empty-state">Тут ще немає завдань. Додайте перше!</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2024 IdeaFlow. Створено для ефективності.
+    </footer>
+
+    <!-- Підключення логіки -->
+    <script src="script.js"></script>
+</body>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менеджер Завдань | To-Do List</title>
+</head>
+<body>
+    <header>
+        <h1>✨ Менеджер Завдань</h1>
+    </header>
+
+    <main>
+        <!-- Форма для додавання нового завдання -->
+        <section class="add-task-section">
+            <h2>Додати нове завдання</h2>
+            <form class="task-form">
+                <label for="title">Назва завдання:</label>
+                <input type="text" id="title" placeholder="Наприклад, Купити хліб" required>
+                
+                <label for="description">Деталізація:</label>
+                <textarea id="description" placeholder="Додайте більше деталей про завдання..." required></textarea>
+                
+                <button type="submit">➕ Додати завдання</button>
+            </form>
+        </section>
+
+        <!-- Контейнер для всіх завдань -->
+        <section class="task-list-section">
+            <h2>Ваші завдання</h2>
+            <div class="tasks-container">
+                <!-- Завдання будуть додаватися тут за допомогою JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Менеджер Завдань. Створено з любов'ю.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+</html>

@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AETHER — Productivity Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:         #0a0a0f;
+  --surface:    #111118;
+  --surface2:   #18181f;
+  --surface3:   #1e1e28;
+  --border:     rgba(255,255,255,0.07);
+  --border2:    rgba(255,255,255,0.13);
+  --gold:       #c9a84c;
+  --gold2:      #e8c97a;
+  --gold-glow:  rgba(201,168,76,0.18);
+  --text:       #e8e6e1;
+  --text2:      #9b9890;
+  --text3:      #5a5856;
+  --danger:     #c0525a;
+  --success:    #5a9e78;
+  --info:       #5a87c0;
+  --warn:       #c08950;
+  --r:          10px;
+  --r2:         16px;
+  --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+  font-size: 15px;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 0 20px;
+  position: relative;
+  z-index: 10;
+}
+
+.logo {
+  padding: 0 24px 32px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 6px;
+  color: var(--gold2);
+  line-height: 1;
+}
+.logo-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+.nav { flex: 1; padding: 20px 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  transition: all var(--transition);
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active { color: var(--gold2); border-left-color: var(--gold); background: var(--gold-glow); }
+.nav-item .icon { font-size: 16px; opacity: 0.85; min-width: 18px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--gold);
+  color: #000;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-family: 'DM Mono', monospace;
+}
+
+.sidebar-bottom {
+  padding: 16px 24px 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sidebar-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sidebar-stat-label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; letter-spacing: 1px; }
+.sidebar-stat-val { font-size: 11px; color: var(--gold); font-family: 'DM Mono', monospace; }
+
+/* ── MAIN ── */
+#main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 36px 40px;
+  position: relative;
+}
+
+/* noise texture overlay */
+#main::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── PAGE SECTIONS ── */
+.page { display: none; animation: fadeIn 0.3s ease; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── TYPOGRAPHY ── */
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: 1px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+.page-title span { color: var(--gold); font-style: italic; }
+.page-subtitle { font-size: 12.5px; color: var(--text3); font-family: 'DM Mono', monospace; letter-spacing: 1.5px; margin-bottom: 32px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 22px 24px;
+  transition: border-color var(--transition);
+}
+.card:hover { border-color: var(--border2); }
+.card-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* ── GRID ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* ── STAT CARDS ── */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition);
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent-color, var(--gold));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.stat-card:hover::after { transform: scaleX(1); }
+.stat-card:hover { border-color: var(--border2); }
+.stat-label { font-family: 'DM Mono', monospace; font-size: 9.5px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; }
+.stat-value { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 300; color: var(--text); line-height: 1.1; margin: 6px 0 2px; }
+.stat-change { font-size: 11px; color: var(--text3); }
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+
+/* ── PROGRESS ── */
+.progress-bar { height: 3px; background: var(--surface3); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+/* ── INPUTS ── */
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-label { font-size: 11px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: 1px; }
+input, textarea, select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  width: 100%;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-glow);
+}
+textarea { resize: vertical; min-height: 90px; }
+select option { background: var(--surface2); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: var(--r);
+  border: none;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--transition);
+  letter-spacing: 0.2px;
+}
+.btn-primary { background: var(--gold); color: #000; }
+.btn-primary:hover { background: var(--gold2); transform: translateY(-1px); box-shadow: 0 4px 20px var(--gold-glow); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+.btn-danger { background: transparent; color: var(--danger); border: 1px solid rgba(192,82,90,0.3); }
+.btn-danger:hover { background: rgba(192,82,90,0.1); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-icon { padding: 7px; border-radius: 8px; background: transparent; border: 1px solid var(--border); color: var(--text2); cursor: pointer; transition: all var(--transition); font-size: 14px; }
+.btn-icon:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+
+/* ── FLEX UTILS ── */
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap4 { gap: 4px; }
+.gap8 { gap: 8px; }
+.gap12 { gap: 12px; }
+.gap16 { gap: 16px; }
+.gap24 { gap: 24px; }
+.mb8 { margin-bottom: 8px; }
+.mb16 { margin-bottom: 16px; }
+.mb24 { margin-bottom: 24px; }
+.mb32 { margin-bottom: 32px; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+.tag-high { background: rgba(192,82,90,0.15); color: #e07070; border: 1px solid rgba(192,82,90,0.3); }
+.tag-medium { background: rgba(192,137,80,0.15); color: #e0a060; border: 1px solid rgba(192,137,80,0.3); }
+.tag-low { background: rgba(90,158,120,0.15); color: #70c090; border: 1px solid rgba(90,158,120,0.3); }
+.tag-done { background: rgba(90,135,192,0.15); color: #70a8e0; border: 1px solid rgba(90,135,192,0.3); }
+
+/* ══════════════════════════════
+   DASHBOARD
+══════════════════════════════ */
+.quote-card {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--r2);
+  padding: 22px 26px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.quote-card::before {
+  content: '"';
+  position: absolute;
+  right: 20px; top: -10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 120px;
+  color: var(--gold);
+  opacity: 0.07;
+  line-height: 1;
+}
+.quote-text { font-family: 'Cormorant Garamond', serif; font-size: 19px; font-style: italic; color: var(--text); font-weight: 300; line-height: 1.5; }
+.quote-author { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--gold); letter-spacing: 2px; margin-top: 10px; }
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  margin-bottom: 8px;
+  transition: all var(--transition);
+  cursor: default;
+}
+.recent-item:hover { border-color: var(--border2); transform: translateX(3px); }
+.recent-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.recent-title { font-size: 13.5px; color: var(--text); flex: 1; }
+.recent-meta { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* ══════════════════════════════
+   TASKS
+══════════════════════════════ */
+.add-task-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 22px;
+  margin-bottom: 24px;
+}
+.form-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: end; }
+
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  transition: all var(--transition);
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+.task-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--task-color, var(--gold));
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.task-item:hover::before { opacity: 1; }
+.task-item:hover { border-color: var(--border2); }
+.task-item.done { opacity: 0.5; }
+.task-item.done .task-text { text-decoration: line-through; color: var(--text3); }
+
+.task-check {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 2px solid var(--border2);
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: transparent;
+}
+.task-check:hover { border-color: var(--gold); }
+.task-item.done .task-check { background: var(--gold); border-color: var(--gold); color: #000; }
+
+.task-text { flex: 1; font-size: 14px; color: var(--text); }
+.task-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.task-actions { display: flex; gap: 6px; opacity: 0; transition: opacity var(--transition); }
+.task-item:hover .task-actions { opacity: 1; }
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 5px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: 'Outfit', sans-serif;
+}
+.filter-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+.filter-btn:not(.active):hover { border-color: var(--border2); color: var(--text); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+}
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-style: italic; }
+
+/* ══════════════════════════════
+   NOTES
+══════════════════════════════ */
+.notes-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; min-height: 500px; }
+.notes-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 580px; }
+
+.note-card {
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+.note-card:hover { border-color: var(--border2); }
+.note-card.selected { border-color: var(--gold); background: var(--surface2); }
+.note-card-title { font-size: 13.5px; font-weight: 500; color: var(--text); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-card-preview { font-size: 12px; color: var(--text2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.5; }
+.note-card-date { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; margin-top: 8px; }
+.note-card .del-btn { position: absolute; top: 10px; right: 10px; opacity: 0; transition: opacity var(--transition); }
+.note-card:hover .del-btn { opacity: 1; }
+
+.note-editor {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.note-title-input {
+  background: transparent;
+  border: none !important;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text);
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+.note-content-input {
+  background: transparent;
+  border: none !important;
+  color: var(--text2);
+  font-size: 14px;
+  line-height: 1.8;
+  flex: 1;
+  min-height: 300px;
+  resize: none;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+.note-divider { height: 1px; background: var(--border); }
+.note-tag-input {
+  background: transparent;
+  border: none !important;
+  font-size: 12px;
+  color: var(--text3);
+  padding: 0 !important;
+  font-family: 'DM Mono', monospace;
+  box-shadow: none !important;
+}
+.note-tags-display { display: flex; gap: 6px; flex-wrap: wrap; }
+.note-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ══════════════════════════════
+   HABITS
+══════════════════════════════ */
+.habits-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 4px; }
+.week-day-label {
+  text-align: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 1px;
+}
+.habit-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 14px 18px;
+  margin-bottom: 10px;
+  transition: border-color var(--transition);
+}
+.habit-row:hover { border-color: var(--border2); }
+.habit-row-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.habit-name { font-size: 14px; color: var(--text); font-weight: 500; }
+.habit-streak { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gold); }
+.habit-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.habit-day {
+  aspect-ratio: 1;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all var(--transition);
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+.habit-day.done { background: var(--gold); border-color: var(--gold); }
+.habit-day.done-check::after { content: '✓'; color: #000; font-size: 11px; font-weight: 700; }
+.habit-day:not(.done):hover { border-color: var(--gold); }
+.habit-day.future { opacity: 0.3; cursor: default; pointer-events: none; }
+
+/* ══════════════════════════════
+   CALENDAR
+══════════════════════════════ */
+.calendar-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 24px; }
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.cal-month { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; color: var(--text); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+.cal-cell:hover { background: var(--surface2); color: var(--text); }
+.cal-cell.today { background: var(--gold-glow); color: var(--gold2); font-weight: 600; }
+.cal-cell.today::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+.cal-cell.other-month { color: var(--text3); }
+.cal-cell.has-event::before { content: ''; position: absolute; top: 4px; right: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--danger); }
+.cal-day-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 1px; text-align: center; padding: 4px; }
+
+/* ══════════════════════════════
+   SETTINGS
+══════════════════════════════ */
+.settings-section { margin-bottom: 28px; }
+.settings-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; margin-bottom: 14px; }
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 8px;
+}
+.settings-row-label { font-size: 14px; color: var(--text); }
+.settings-row-desc { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+
+/* toggle switch */
+.toggle { position: relative; width: 38px; height: 21px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background: var(--surface3);
+  border-radius: 99px;
+  transition: all var(--transition);
+  border: 1px solid var(--border2);
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  height: 14px; width: 14px;
+  left: 3px; top: 50%; transform: translateY(-50%);
+  background: var(--text3);
+  border-radius: 50%;
+  transition: all var(--transition);
+}
+.toggle input:checked + .toggle-slider { background: var(--gold); border-color: var(--gold); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(16px) translateY(-50%); background: #000; }
+
+/* ══════════════════════════════
+   MODALS
+══════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 28px;
+  width: 420px;
+  max-width: 90vw;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; margin-bottom: 20px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+/* ══════════════════════════════
+   TOAST
+══════════════════════════════ */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 12px 18px;
+  font-size: 13.5px;
+  color: var(--text);
+  min-width: 240px;
+  animation: slideLeft 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error { border-left: 3px solid var(--danger); }
+.toast.info { border-left: 3px solid var(--gold); }
+@keyframes slideLeft { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+
+/* ══════════════════════════════
+   TIMER
+══════════════════════════════ */
+.timer-wrap { display: flex; flex-direction: column; align-items: center; padding: 30px; }
+.timer-display {
+  font-family: 'DM Mono', monospace;
+  font-size: 72px;
+  color: var(--gold2);
+  letter-spacing: 4px;
+  line-height: 1;
+  margin-bottom: 10px;
+  text-shadow: 0 0 40px var(--gold-glow);
+}
+.timer-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--text3); text-transform: uppercase; margin-bottom: 28px; }
+.timer-btns { display: flex; gap: 12px; }
+.timer-ring {
+  width: 200px; height: 200px;
+  position: relative;
+  margin-bottom: 20px;
+}
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring circle { fill: none; stroke-width: 4; }
+.timer-ring .bg { stroke: var(--surface3); }
+.timer-ring .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+
+/* search bar */
+.search-input {
+  position: relative;
+  margin-bottom: 20px;
+}
+.search-input input { padding-left: 38px; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+
+/* ── CHART MINI ── */
+.mini-chart { height: 50px; display: flex; align-items: flex-end; gap: 3px; }
+.mini-bar {
+  flex: 1;
+  background: var(--border);
+  border-radius: 3px 3px 0 0;
+  transition: height 0.4s ease, background var(--transition);
+  min-height: 4px;
+  cursor: pointer;
+}
+.mini-bar:hover { background: var(--gold); }
+.mini-bar.active { background: var(--gold); }
+
+/* responsive */
+@media (max-width: 900px) {
+  #sidebar { width: 60px; min-width: 60px; }
+  .logo-name, .logo-sub, .nav-item span, .nav-badge, .sidebar-bottom { display: none; }
+  .nav-item { justify-content: center; padding: 12px; }
+  #main { padding: 20px; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+  .notes-layout { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="logo">
+    <div class="logo-name">AETHER</div>
+    <div class="logo-sub">Productivity Hub</div>
+  </div>
+  <div class="nav">
+    <div class="nav-item active" data-page="dashboard">
+      <span class="icon">⬡</span>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" data-page="tasks">
+      <span class="icon">◻</span>
+      <span>Задачі</span>
+      <span class="nav-badge" id="tasks-badge">0</span>
+    </div>
+    <div class="nav-item" data-page="notes">
+      <span class="icon">◈</span>
+      <span>Нотатки</span>
+    </div>
+    <div class="nav-item" data-page="habits">
+      <span class="icon">◎</span>
+      <span>Звички</span>
+    </div>
+    <div class="nav-item" data-page="timer">
+      <span class="icon">◷</span>
+      <span>Таймер</span>
+    </div>
+    <div class="nav-item" data-page="calendar">
+      <span class="icon">▦</span>
+      <span>Календар</span>
+    </div>
+    <div class="nav-item" data-page="settings">
+      <span class="icon">◈</span>
+      <span>Налаштування</span>
+    </div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="sidebar-stat">
+      <span class="sidebar-stat-label">TASKS</span>
+      <span class="sidebar-stat-val" id="sb-tasks">0</span>
+    </div>
+    <div class="sidebar-stat">
+      <span class="sidebar-stat-label">NOTES</span>
+      <span class="sidebar-stat-val" id="sb-notes">0</span>
+    </div>
+    <div class="sidebar-stat">
+      <span class="sidebar-stat-label">HABITS</span>
+      <span class="sidebar-stat-val" id="sb-habits">0</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <section class="page active" id="page-dashboard">
+    <div class="page-title">Добрий <span id="greeting-time">день</span>,</div>
+    <div class="page-subtitle" id="greeting-date">—</div>
+
+    <div class="quote-card mb24" id="quote-block">
+      <div class="quote-text" id="quote-text">Завантаження...</div>
+      <div class="quote-author" id="quote-author">—</div>
+    </div>
+
+    <div class="grid4 mb24">
+      <div class="stat-card" style="--accent-color:#c9a84c">
+        <div class="stat-label">Активні задачі</div>
+        <div class="stat-value" id="d-active-tasks">0</div>
+        <div class="stat-change" id="d-tasks-done">0 виконано</div>
+        <div class="progress-bar"><div class="progress-fill" id="d-tasks-bar" style="background:var(--gold);width:0%"></div></div>
+      </div>
+      <div class="stat-card" style="--accent-color:#5a9e78">
+        <div class="stat-label">Нотатки</div>
+        <div class="stat-value" id="d-notes">0</div>
+        <div class="stat-change">всього записів</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#5a87c0">
+        <div class="stat-label">Звичок сьогодні</div>
+        <div class="stat-value" id="d-habits-today">0/0</div>
+        <div class="stat-change" id="d-habits-pct">0% виконано</div>
+        <div class="progress-bar"><div class="progress-fill" id="d-habits-bar" style="background:var(--info);width:0%"></div></div>
+      </div>
+      <div class="stat-card" style="--accent-color:#c08950">
+        <div class="stat-label">Фокус (хв)</div>
+        <div class="stat-value" id="d-focus">0</div>
+        <div class="stat-change">сьогодні</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Останні задачі</div>
+        <div id="recent-tasks"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Останні нотатки</div>
+        <div id="recent-notes"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="flex justify-between items-center mb16">
+        <div class="card-title" style="margin-bottom:0">Активність за 7 днів</div>
+        <span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">ЗАДАЧІ</span>
+      </div>
+      <div class="mini-chart" id="activity-chart"></div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px">
+        <div id="chart-labels" style="display:contents"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TASKS ═══ -->
+  <section class="page" id="page-tasks">
+    <div class="page-title">Мої <span>задачі</span></div>
+    <div class="page-subtitle">КЕРУВАННЯ ЗАВДАННЯМИ</div>
+
+    <div class="add-task-form mb24">
+      <div class="flex gap12 mb16">
+        <div class="input-group" style="flex:1">
+          <label class="input-label">Назва задачі</label>
+          <input type="text" id="task-title-input" placeholder="Що потрібно зробити?"/>
+        </div>
+      </div>
+      <div class="flex gap12 mb12">
+        <div class="input-group" style="flex:2">
+          <label class="input-label">Опис (необов'язково)</label>
+          <input type="text" id="task-desc-input" placeholder="Деталі..."/>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Пріоритет</label>
+          <select id="task-priority">
+            <option value="high">🔴 Високий</option>
+            <option value="medium" selected>🟡 Середній</option>
+            <option value="low">🟢 Низький</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Дедлайн</label>
+          <input type="date" id="task-deadline"/>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addTask()">＋ Додати задачу</button>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all" onclick="filterTasks(this,'all')">Усі</button>
+      <button class="filter-btn" data-filter="active" onclick="filterTasks(this,'active')">Активні</button>
+      <button class="filter-btn" data-filter="done" onclick="filterTasks(this,'done')">Виконані</button>
+      <button class="filter-btn" data-filter="high" onclick="filterTasks(this,'high')">🔴 Важливі</button>
+    </div>
+
+    <div class="task-list" id="task-list"></div>
+  </section>
+
+  <!-- ═══ NOTES ═══ -->
+  <section class="page" id="page-notes">
+    <div class="flex justify-between items-center mb24">
+      <div>
+        <div class="page-title">Мої <span>нотатки</span></div>
+        <div class="page-subtitle">БАЗА ЗНАНЬ</div>
+      </div>
+      <button class="btn btn-primary" onclick="newNote()">＋ Нова нотатка</button>
+    </div>
+
+    <div class="search-input">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="notes-search" placeholder="Пошук нотаток..." oninput="renderNotes()"/>
+    </div>
+
+    <div class="notes-layout">
+      <div class="notes-list" id="notes-list"></div>
+      <div class="note-editor" id="note-editor">
+        <input type="text" class="note-title-input" id="note-title" placeholder="Заголовок нотатки..." oninput="saveCurrentNote()"/>
+        <div class="note-divider"></div>
+        <textarea class="note-content-input" id="note-content" placeholder="Почніть писати тут..." oninput="saveCurrentNote()"></textarea>
+        <div class="note-divider"></div>
+        <div class="flex items-center gap8">
+          <span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">#</span>
+          <input type="text" class="note-tag-input" id="note-tags" placeholder="теги через кому..." oninput="saveCurrentNote()"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HABITS ═══ -->
+  <section class="page" id="page-habits">
+    <div class="flex justify-between items-center mb24">
+      <div>
+        <div class="page-title">Мої <span>звички</span></div>
+        <div class="page-subtitle">ЩОТИЖНЕВИЙ ТРЕКЕР</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddHabitModal()">＋ Нова звичка</button>
+    </div>
+
+    <div class="card mb24">
+      <div class="card-title">ДНІ ТИЖНЯ</div>
+      <div class="week-days" id="week-labels"></div>
+    </div>
+
+    <div id="habits-list"></div>
+  </section>
+
+  <!-- ═══ TIMER ═══ -->
+  <section class="page" id="page-timer">
+    <div class="page-title">Фокус <span>таймер</span></div>
+    <div class="page-subtitle">POMODORO ТЕХНІК</div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">POMODORO ТАЙМЕР</div>
+        <div class="timer-wrap">
+          <div class="timer-ring">
+            <svg width="200" height="200" viewBox="0 0 200 200">
+              <circle class="bg" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="0"/>
+              <circle class="fg" id="timer-ring-fg" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="553"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+              <div class="timer-display" id="timer-display">25:00</div>
+              <div class="timer-label" id="timer-mode-label">ФОКУС</div>
+            </div>
+          </div>
+          <div class="timer-btns">
+            <button class="btn btn-primary" id="timer-start-btn" onclick="toggleTimer()">▶ Старт</button>
+            <button class="btn btn-ghost" onclick="resetTimer()">↺ Скинути</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">СЕСІЇ СЬОГОДНІ</div>
+        <div id="sessions-list" style="padding:16px 0"></div>
+        <div class="card-title" style="margin-top:16px">НАЛАШТУВАННЯ</div>
+        <div class="flex-col gap8" style="margin-top:10px">
+          <div class="flex items-center justify-between">
+            <span style="font-size:13px;color:var(--text2)">Фокус (хвилини)</span>
+            <input type="number" id="focus-min" value="25" min="1" max="60" style="width:70px" onchange="updateTimerSettings()"/>
+          </div>
+          <div class="flex items-center justify-between">
+            <span style="font-size:13px;color:var(--text2)">Перерва (хвилини)</span>
+            <input type="number" id="break-min" value="5" min="1" max="30" style="width:70px" onchange="updateTimerSettings()"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">СТАТИСТИКА ФОКУСУ</div>
+      <div class="grid4" style="margin-top:12px">
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-bottom:4px">ВСЬОГО ХВИЛИН</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold2)" id="stat-total-min">0</div>
+        </div>
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-bottom:4px">СЕСІЙ</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold2)" id="stat-total-sessions">0</div>
+        </div>
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-bottom:4px">СЬОГОДНІ (ХВ)</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold2)" id="stat-today-min">0</div>
+        </div>
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-bottom:4px">СЕРІЯ ДНІВ</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold2)" id="stat-streak">0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CALENDAR ═══ -->
+  <section class="page" id="page-calendar">
+    <div class="page-title">Мій <span>календар</span></div>
+    <div class="page-subtitle">ПЛАНУВАННЯ ПОДІЙ</div>
+
+    <div class="grid2">
+      <div class="calendar-wrap">
+        <div class="cal-header">
+          <button class="btn-icon" onclick="calPrev()">‹</button>
+          <div class="cal-month" id="cal-month-label"></div>
+          <button class="btn-icon" onclick="calNext()">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div>
+        <div class="card mb16">
+          <div class="card-title">ПОДІЇ НА <span id="selected-date-label">—</span></div>
+          <div id="day-events" style="margin-top:8px"></div>
+          <div style="margin-top:14px;display:flex;gap:8px">
+            <input type="text" id="event-input" placeholder="Нова подія..." style="flex:1"/>
+            <button class="btn btn-primary btn-sm" onclick="addEvent()">＋</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">НАЙБЛИЖЧІ ПОДІЇ</div>
+          <div id="upcoming-events" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SETTINGS ═══ -->
+  <section class="page" id="page-settings">
+    <div class="page-title">Нала<span>штування</span></div>
+    <div class="page-subtitle">ПЕРСОНАЛІЗАЦІЯ</div>
+
+    <div class="settings-section">
+      <div class="settings-title">Загальні</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Сповіщення таймера</div>
+          <div class="settings-row-desc">Звуковий сигнал після завершення сесії</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="notif-toggle" checked/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Автозберігання нотаток</div>
+          <div class="settings-row-desc">Зберігати під час введення</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="autosave-toggle" checked/><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">Дані</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Експорт даних</div>
+          <div class="settings-row-desc">Завантажити всі дані у форматі JSON</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportData()">↓ Експорт</button>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Імпорт даних</div>
+          <div class="settings-row-desc">Відновити дані з JSON файлу</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('import-file').click()">↑ Імпорт</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)"/>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Очистити всі дані</div>
+          <div class="settings-row-desc">Незворотнє видалення всієї інформації</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearAllData()">✕ Очистити</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">Про додаток</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">AETHER Productivity Hub</div>
+          <div class="settings-row-desc">Версія 1.0 · HTML + CSS + LocalStorage DB</div>
+        </div>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gold)">v1.0</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══ ADD HABIT MODAL ═══ -->
+<div class="modal-overlay" id="habit-modal">
+  <div class="modal">
+    <div class="modal-title">Нова <em style="color:var(--gold)">звичка</em></div>
+    <div class="flex-col gap12">
+      <div class="input-group">
+        <label class="input-label">Назва звички</label>
+        <input type="text" id="habit-name-input" placeholder="Читання, спорт, медитація..."/>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Колір</label>
+        <div class="flex gap8" style="margin-top:4px" id="color-picker">
+          <div class="color-opt" data-color="#c9a84c" style="width:26px;height:26px;border-radius:8px;background:#c9a84c;cursor:pointer;border:2px solid transparent" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#5a9e78" style="width:26px;height:26px;border-radius:8px;background:#5a9e78;cursor:pointer;border:2px solid transparent" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#5a87c0" style="width:26px;height:26px;border-radius:8px;background:#5a87c0;cursor:pointer;border:2px solid transparent" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#c0525a" style="width:26px;height:26px;border-radius:8px;background:#c0525a;cursor:pointer;border:2px solid transparent" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#9a5ac0" style="width:26px;height:26px;border-radius:8px;background:#9a5ac0;cursor:pointer;border:2px solid transparent" onclick="selectColor(this)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('habit-modal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="addHabit()">Додати</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATABASE (localStorage wrapper)
+// ══════════════════════════════════════════════
+const DB = {
+  get(key, def=null) {
+    try { const v = localStorage.getItem('aether_'+key); return v ? JSON.parse(v) : def; }
+    catch { return def; }
+  },
+  set(key, val) { localStorage.setItem('aether_'+key, JSON.stringify(val)); },
+  tables: ['tasks','notes','habits','habit_log','events','sessions','settings']
+};
+
+// init defaults
+if (!DB.get('tasks')) DB.set('tasks', []);
+if (!DB.get('notes')) DB.set('notes', []);
+if (!DB.get('habits')) DB.set('habits', []);
+if (!DB.get('habit_log')) DB.set('habit_log', {});
+if (!DB.get('events')) DB.set('events', {});
+if (!DB.get('sessions')) DB.set('sessions', []);
+if (!DB.get('settings')) DB.set('settings', { notifications: true, autosave: true });
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const today = () => new Date().toISOString().slice(0,10);
+const fmt = d => new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
+const fmtTime = d => new Date(d).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = {success:'✓',error:'✕',info:'◈'};
+  el.innerHTML = `<span>${icons[type]||'●'}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.style.opacity='0', 2800);
+  setTimeout(() => el.remove(), 3100);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// click outside modal closes it
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('page-'+item.dataset.page).classList.add('active');
+    if(item.dataset.page === 'dashboard') renderDashboard();
+    if(item.dataset.page === 'calendar') renderCalendar();
+    if(item.dataset.page === 'habits') renderHabits();
+    if(item.dataset.page === 'notes') renderNotes();
+    if(item.dataset.page === 'timer') renderTimerStats();
+  });
+});
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+const quotes = [
+{ text: "Всі пари Мізенков присутній.", author: "Мізенков Денис" }
+ 
+];
+
+function renderDashboard() {
+  // greeting
+  const h = new Date().getHours();
+  const g = h < 12 ? 'ранок' : h < 17 ? 'день' : h < 21 ? 'вечір' : 'ніч';
+  document.getElementById('greeting-time').textContent = g;
+  const dateStr = new Date().toLocaleDateString('uk-UA',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+  document.getElementById('greeting-date').textContent = '— ' + dateStr;
+
+  // quote
+  const q = quotes[new Date().getDay() % quotes.length];
+  document.getElementById('quote-text').textContent = q.text;
+  document.getElementById('quote-author').textContent = '— ' + q.author;
+
+  // stats
+  const tasks = DB.get('tasks',[]);
+  const notes = DB.get('notes',[]);
+  const habits = DB.get('habits',[]);
+  const habitLog = DB.get('habit_log',{});
+  const sessions = DB.get('sessions',[]);
+
+  const active = tasks.filter(t=>!t.done).length;
+  const done = tasks.filter(t=>t.done).length;
+  const total = tasks.length;
+  document.getElementById('d-active-tasks').textContent = active;
+  document.getElementById('d-tasks-done').textContent = done + ' виконано';
+  document.getElementById('d-tasks-bar').style.width = total ? (done/total*100)+'%' : '0%';
+  document.getElementById('d-notes').textContent = notes.length;
+
+  const todayLog = habitLog[today()] || {};
+  const doneHabits = habits.filter(h => todayLog[h.id]).length;
+  document.getElementById('d-habits-today').textContent = `${doneHabits}/${habits.length}`;
+  const pct = habits.length ? Math.round(doneHabits/habits.length*100) : 0;
+  document.getElementById('d-habits-pct').textContent = pct + '% виконано';
+  document.getElementById('d-habits-bar').style.width = pct + '%';
+
+  const todaySessions = sessions.filter(s => s.date === today());
+  const focusMin = todaySessions.reduce((a,s)=>a+s.duration,0);
+  document.getElementById('d-focus').textContent = focusMin;
+
+  // recent tasks
+  const rt = document.getElementById('recent-tasks');
+  const recentT = [...tasks].sort((a,b)=>b.created-a.created).slice(0,4);
+  rt.innerHTML = recentT.length ? recentT.map(t => `
+    <div class="recent-item">
+      <div class="recent-dot" style="background:${t.priority==='high'?'var(--danger)':t.priority==='medium'?'var(--warn)':'var(--success)'}"></div>
+      <span class="recent-title" style="${t.done?'text-decoration:line-through;color:var(--text3)':''}">${t.title}</span>
+      <span class="recent-meta">${fmt(t.created)}</span>
+    </div>
+  `).join('') : '<div class="empty-state"><div class="icon">◻</div><p>Задач ще немає</p></div>';
+
+  // recent notes
+  const rn = document.getElementById('recent-notes');
+  const recentN = [...notes].sort((a,b)=>b.updated-a.updated).slice(0,4);
+  rn.innerHTML = recentN.length ? recentN.map(n => `
+    <div class="recent-item">
+      <div class="recent-dot" style="background:var(--info)"></div>
+      <span class="recent-title">${n.title || 'Без назви'}</span>
+      <span class="recent-meta">${fmt(n.updated)}</span>
+    </div>
+  `).join('') : '<div class="empty-state"><div class="icon">◈</div><p>Нотаток ще немає</p></div>';
+
+  // activity chart
+  const chart = document.getElementById('activity-chart');
+  const labels = document.getElementById('chart-labels');
+  const days = [];
+  for(let i=6;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(d.toISOString().slice(0,10));
+  }
+  const maxTasks = Math.max(1, ...days.map(d => tasks.filter(t => t.doneDate === d || (!t.done && t.created && new Date(t.created).toISOString().slice(0,10)===d)).length));
+  chart.innerHTML = days.map((d,i) => {
+    const count = tasks.filter(t => {
+      const cd = t.created ? new Date(t.created).toISOString().slice(0,10) : null;
+      return cd === d;
+    }).length;
+    const h = Math.round((count/maxTasks)*100);
+    return `<div class="mini-bar ${d===today()?'active':''}" style="height:${Math.max(8,h)}%" title="${d}: ${count} задач"></div>`;
+  }).join('');
+  labels.innerHTML = days.map(d => {
+    const day = new Date(d).toLocaleDateString('uk-UA',{weekday:'short'}).slice(0,2).toUpperCase();
+    return `<div style="text-align:center;font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-top:4px">${day}</div>`;
+  }).join('');
+
+  // sidebar counters
+  document.getElementById('sb-tasks').textContent = active;
+  document.getElementById('sb-notes').textContent = notes.length;
+  document.getElementById('sb-habits').textContent = habits.length;
+  document.getElementById('tasks-badge').textContent = active;
+}
+
+// ══════════════════════════════════════════════
+//  TASKS
+// ══════════════════════════════════════════════
+let taskFilter = 'all';
+
+function addTask() {
+  const title = document.getElementById('task-title-input').value.trim();
+  if(!title) { toast('Введіть назву задачі','error'); return; }
+  const tasks = DB.get('tasks',[]);
+  tasks.unshift({
+    id: uid(),
+    title,
+    desc: document.getElementById('task-desc-input').value.trim(),
+    priority: document.getElementById('task-priority').value,
+    deadline: document.getElementById('task-deadline').value,
+    done: false,
+    created: Date.now()
+  });
+  DB.set('tasks', tasks);
+  document.getElementById('task-title-input').value = '';
+  document.getElementById('task-desc-input').value = '';
+  document.getElementById('task-deadline').value = '';
+  renderTasks();
+  toast('Задачу додано ✓','success');
+  updateBadges();
+}
+
+function toggleTask(id) {
+  const tasks = DB.get('tasks',[]);
+  const t = tasks.find(t=>t.id===id);
+  if(t) { t.done = !t.done; t.doneDate = t.done ? today() : null; }
+  DB.set('tasks', tasks);
+  renderTasks();
+  updateBadges();
+}
+
+function deleteTask(id) {
+  DB.set('tasks', DB.get('tasks',[]).filter(t=>t.id!==id));
+  renderTasks();
+  updateBadges();
+  toast('Задачу видалено','info');
+}
+
+function filterTasks(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  taskFilter = filter;
+  renderTasks();
+}
+
+function renderTasks() {
+  let tasks = DB.get('tasks',[]);
+  if(taskFilter === 'active') tasks = tasks.filter(t=>!t.done);
+  else if(taskFilter === 'done') tasks = tasks.filter(t=>t.done);
+  else if(taskFilter === 'high') tasks = tasks.filter(t=>t.priority==='high');
+
+  const list = document.getElementById('task-list');
+  if(!tasks.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">◻</div><p>Тут поки нічого немає</p></div>`;
+    return;
+  }
+  list.innerHTML = tasks.map(t => {
+    const colors = {high:'var(--danger)',medium:'var(--warn)',low:'var(--success)'};
+    const labels = {high:'Високий',medium:'Середній',low:'Низький'};
+    const dl = t.deadline ? `<span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">⬥ ${fmt(t.deadline)}</span>` : '';
+    return `
+    <div class="task-item ${t.done?'done':''}" style="--task-color:${colors[t.priority]}">
+      <div class="task-check" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</div>
+      <div style="flex:1">
+        <div class="task-text">${t.title}</div>
+        ${t.desc ? `<div class="task-desc">${t.desc}</div>` : ''}
+        <div class="flex gap8 items-center" style="margin-top:6px">
+          <span class="tag tag-${t.priority}">${labels[t.priority]}</span>
+          ${dl}
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="btn-icon" onclick="deleteTask('${t.id}')" title="Видалити">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateBadges() {
+  const active = DB.get('tasks',[]).filter(t=>!t.done).length;
+  document.getElementById('tasks-badge').textContent = active;
+  document.getElementById('sb-tasks').textContent = active;
+  document.getElementById('sb-notes').textContent = DB.get('notes',[]).length;
+}
+
+// ══════════════════════════════════════════════
+//  NOTES
+// ══════════════════════════════════════════════
+let currentNoteId = null;
+
+function newNote() {
+  const notes = DB.get('notes',[]);
+  const note = { id: uid(), title: '', content: '', tags: '', created: Date.now(), updated: Date.now() };
+  notes.unshift(note);
+  DB.set('notes', notes);
+  currentNoteId = note.id;
+  renderNotes();
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-content').value = '';
+  document.getElementById('note-tags').value = '';
+  document.getElementById('note-title').focus();
+  updateBadges();
+}
+
+function saveCurrentNote() {
+  if(!currentNoteId) return;
+  const notes = DB.get('notes',[]);
+  const n = notes.find(n=>n.id===currentNoteId);
+  if(n) {
+    n.title = document.getElementById('note-title').value;
+    n.content = document.getElementById('note-content').value;
+    n.tags = document.getElementById('note-tags').value;
+    n.updated = Date.now();
+  }
+  DB.set('notes', notes);
+  renderNotes(true);
+}
+
+function selectNote(id) {
+  currentNoteId = id;
+  const notes = DB.get('notes',[]);
+  const n = notes.find(n=>n.id===id);
+  if(n) {
+    document.getElementById('note-title').value = n.title;
+    document.getElementById('note-content').value = n.content;
+    document.getElementById('note-tags').value = n.tags || '';
+  }
+  renderNotes(true);
+}
+
+function deleteNote(id, e) {
+  e.stopPropagation();
+  DB.set('notes', DB.get('notes',[]).filter(n=>n.id!==id));
+  if(currentNoteId === id) {
+    currentNoteId = null;
+    document.getElementById('note-title').value = '';
+    document.getElementById('note-content').value = '';
+    document.getElementById('note-tags').value = '';
+  }
+  renderNotes();
+  updateBadges();
+  toast('Нотатку видалено','info');
+}
+
+function renderNotes(preserveScroll=false) {
+  const search = document.getElementById('notes-search').value.toLowerCase();
+  let notes = DB.get('notes',[]);
+  if(search) notes = notes.filter(n => n.title.toLowerCase().includes(search) || n.content.toLowerCase().includes(search));
+  notes = [...notes].sort((a,b)=>b.updated-a.updated);
+
+  const list = document.getElementById('notes-list');
+  if(!notes.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">◈</div><p>${search?'Нічого не знайдено':'Нотаток ще немає'}</p></div>`;
+    return;
+  }
+  list.innerHTML = notes.map(n => `
+    <div class="note-card ${n.id===currentNoteId?'selected':''}" onclick="selectNote('${n.id}')">
+      <button class="btn-icon del-btn btn-sm" onclick="deleteNote('${n.id}',event)" style="color:var(--danger)">✕</button>
+      <div class="note-card-title">${n.title || 'Без назви'}</div>
+      <div class="note-card-preview">${n.content || 'Порожня нотатка...'}</div>
+      ${n.tags ? `<div class="flex gap4" style="margin-top:6px;flex-wrap:wrap">${n.tags.split(',').filter(Boolean).map(t=>`<span class="note-chip">${t.trim()}</span>`).join('')}</div>` : ''}
+      <div class="note-card-date">${new Date(n.updated).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+//  HABITS
+// ══════════════════════════════════════════════
+let selectedHabitColor = '#c9a84c';
+
+function selectColor(el) {
+  document.querySelectorAll('.color-opt').forEach(e => e.style.borderColor='transparent');
+  el.style.borderColor = '#fff';
+  selectedHabitColor = el.dataset.color;
+}
+
+function openAddHabitModal() {
+  document.getElementById('habit-name-input').value = '';
+  openModal('habit-modal');
+}
+
+function addHabit() {
+  const name = document.getElementById('habit-name-input').value.trim();
+  if(!name) { toast('Введіть назву звички','error'); return; }
+  const habits = DB.get('habits',[]);
+  habits.push({ id: uid(), name, color: selectedHabitColor, created: Date.now() });
+  DB.set('habits', habits);
+  closeModal('habit-modal');
+  renderHabits();
+  toast('Звичку додано ✓','success');
+  document.getElementById('sb-habits').textContent = habits.length;
+}
+
+function toggleHabitDay(habitId, dateStr) {
+  const log = DB.get('habit_log',{});
+  if(!log[dateStr]) log[dateStr] = {};
+  log[dateStr][habitId] = !log[dateStr][habitId];
+  DB.set('habit_log', log);
+  renderHabits();
+}
+
+function deleteHabit(id) {
+  DB.set('habits', DB.get('habits',[]).filter(h=>h.id!==id));
+  renderHabits();
+  toast('Звичку видалено','info');
+}
+
+function getStreak(habitId) {
+  const log = DB.get('habit_log',{});
+  let streak = 0;
+  const d = new Date();
+  while(true) {
+    const dateStr = d.toISOString().slice(0,10);
+    if(log[dateStr] && log[dateStr][habitId]) { streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderHabits() {
+  // week labels
+  const days = [];
+  const labelEl = document.getElementById('week-labels');
+  for(let i=6;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(d.toISOString().slice(0,10));
+  }
+  labelEl.innerHTML = days.map(d => {
+    const label = new Date(d).toLocaleDateString('uk-UA',{weekday:'short'}).slice(0,2).toUpperCase();
+    return `<div class="week-day-label">${label}<br><span style="font-size:9px;color:var(--text3)">${new Date(d).getDate()}</span></div>`;
+  }).join('');
+
+  const habits = DB.get('habits',[]);
+  const log = DB.get('habit_log',{});
+  const today2 = today();
+
+  const list = document.getElementById('habits-list');
+  if(!habits.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">◎</div><p>Додайте свою першу звичку</p></div>`;
+    return;
+  }
+  list.innerHTML = habits.map(h => {
+    const streak = getStreak(h.id);
+    const daysHtml = days.map(d => {
+      const done = log[d] && log[d][h.id];
+      const isFuture = d > today2;
+      return `<div class="habit-day ${done?'done done-check':''} ${isFuture?'future':''}"
+        onclick="toggleHabitDay('${h.id}','${d}')"
+        style="${done?`background:${h.color};border-color:${h.color}`:''}">
+        ${done ? '<span style="color:#000;font-weight:700;font-size:11px">✓</span>' : ''}
+      </div>`;
+    }).join('');
+    return `
+    <div class="habit-row">
+      <div class="habit-row-top">
+        <div class="flex items-center gap8">
+          <div style="width:10px;height:10px;border-radius:3px;background:${h.color}"></div>
+          <span class="habit-name">${h.name}</span>
+        </div>
+        <div class="flex items-center gap12">
+          <span class="habit-streak">🔥 ${streak} день${streak===1?'':streak<5?'і':'ів'}</span>
+          <button class="btn-icon btn-sm" onclick="deleteHabit('${h.id}')" style="color:var(--danger)">✕</button>
+        </div>
+      </div>
+      <div class="habit-days">${daysHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  TIMER (Pomodoro)
+// ══════════════════════════════════════════════
+let timerInterval = null;
+let timerRunning = false;
+let timerSeconds = 25 * 60;
+let timerTotal = 25 * 60;
+let timerMode = 'focus'; // focus | break
+let pomodoroCount = 0;
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+  const s = (timerSeconds%60).toString().padStart(2,'0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+
+  // ring
+  const circumference = 553;
+  const offset = circumference - (timerSeconds / timerTotal) * circumference;
+  document.getElementById('timer-ring-fg').style.strokeDashoffset = offset;
+}
+
+function toggleTimer() {
+  if(timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-start-btn').innerHTML = '▶ Продовжити';
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-start-btn').innerHTML = '⏸ Пауза';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      updateTimerDisplay();
+      if(timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        onTimerEnd();
+      }
+    }, 1000);
+  }
+}
+
+function onTimerEnd() {
+  if(timerMode === 'focus') {
+    pomodoroCount++;
+    const duration = parseInt(document.getElementById('focus-min').value) || 25;
+    const sessions = DB.get('sessions',[]);
+    sessions.push({ id: uid(), date: today(), duration, time: Date.now() });
+    DB.set('sessions', sessions);
+    toast(`🎯 Фокус-сесія завершена! +${duration} хв`, 'success');
+    document.getElementById('timer-mode-label').textContent = 'ПЕРЕРВА';
+    timerMode = 'break';
+    const bMin = parseInt(document.getElementById('break-min').value) || 5;
+    timerSeconds = bMin * 60;
+    timerTotal = timerSeconds;
+  } else {
+    toast('☕ Перерва завершена! Час фокусуватись.', 'info');
+    document.getElementById('timer-mode-label').textContent = 'ФОКУС';
+    timerMode = 'focus';
+    const fMin = parseInt(document.getElementById('focus-min').value) || 25;
+    timerSeconds = fMin * 60;
+    timerTotal = timerSeconds;
+  }
+  document.getElementById('timer-start-btn').innerHTML = '▶ Старт';
+  updateTimerDisplay();
+  renderTimerStats();
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerMode = 'focus';
+  document.getElementById('timer-mode-label').textContent = 'ФОКУС';
+  document.getElementById('timer-start-btn').innerHTML = '▶ Старт';
+  const fMin = parseInt(document.getElementById('focus-min').value) || 25;
+  timerSeconds = fMin * 60;
+  timerTotal = timerSeconds;
+  updateTimerDisplay();
+}
+
+function updateTimerSettings() {
+  if(!timerRunning) resetTimer();
+}
+
+function renderTimerStats() {
+  const sessions = DB.get('sessions',[]);
+  const todaySessions = sessions.filter(s=>s.date===today());
+  const totalMin = sessions.reduce((a,s)=>a+s.duration,0);
+  const todayMin = todaySessions.reduce((a,s)=>a+s.duration,0);
+
+  document.getElementById('stat-total-min').textContent = totalMin;
+  document.getElementById('stat-total-sessions').textContent = sessions.length;
+  document.getElementById('stat-today-min').textContent = todayMin;
+  document.getElementById('d-focus').textContent = todayMin;
+
+  // streak
+  let streak = 0;
+  const d = new Date();
+  while(true) {
+    const dateStr = d.toISOString().slice(0,10);
+    if(sessions.some(s=>s.date===dateStr)) { streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  document.getElementById('stat-streak').textContent = streak;
+
+  const sl = document.getElementById('sessions-list');
+  if(!todaySessions.length) { sl.innerHTML = '<p style="color:var(--text3);font-size:13px;text-align:center">Поки немає сесій сьогодні</p>'; return; }
+  sl.innerHTML = todaySessions.slice(-5).reverse().map(s => `
+    <div class="flex justify-between items-center" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px;color:var(--text2)">🎯 Фокус-сесія</span>
+      <div class="flex gap8">
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gold)">${s.duration} хв</span>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">${fmtTime(s.time)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+//  CALENDAR
+// ══════════════════════════════════════════════
+let calDate = new Date();
+let selectedCalDate = today();
+
+function renderCalendar() {
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  const monthNames = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+  document.getElementById('cal-month-label').textContent = `${monthNames[month]} ${year}`;
+
+  const events = DB.get('events',{});
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const offset = (firstDay + 6) % 7;
+
+  const dayLabels = ['ПН','ВТ','СР','ЧТ','ПТ','СБ','НД'];
+  const grid = document.getElementById('cal-grid');
+
+  grid.innerHTML = dayLabels.map(d=>`<div class="cal-day-label">${d}</div>`).join('');
+
+  for(let i=0;i<offset;i++) grid.innerHTML += `<div class="cal-cell other-month"></div>`;
+  for(let d=1;d<=daysInMonth;d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === today();
+    const isSelected = dateStr === selectedCalDate;
+    const hasEv = events[dateStr] && events[dateStr].length > 0;
+    grid.innerHTML += `<div class="cal-cell ${isToday?'today':''} ${hasEv?'has-event':''}"
+      style="${isSelected&&!isToday?'background:var(--surface2);color:var(--text);font-weight:500':''}"
+      onclick="selectCalDate('${dateStr}')">${d}</div>`;
+  }
+
+  renderDayEvents();
+  renderUpcoming();
+}
+
+function selectCalDate(dateStr) {
+  selectedCalDate = dateStr;
+  const d = new Date(dateStr);
+  document.getElementById('selected-date-label').textContent = d.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+  renderCalendar();
+}
+
+function addEvent() {
+  const text = document.getElementById('event-input').value.trim();
+  if(!text) return;
+  const events = DB.get('events',{});
+  if(!events[selectedCalDate]) events[selectedCalDate] = [];
+  events[selectedCalDate].push({ id: uid(), text, time: Date.now() });
+  DB.set('events', events);
+  document.getElementById('event-input').value = '';
+  renderCalendar();
+  toast('Подію додано ✓','success');
+}
+
+document.getElementById('event-input').addEventListener('keydown', e => { if(e.key==='Enter') addEvent(); });
+
+function deleteEvent(dateStr, id) {
+  const events = DB.get('events',{});
+  if(events[dateStr]) events[dateStr] = events[dateStr].filter(e=>e.id!==id);
+  DB.set('events', events);
+  renderCalendar();
+}
+
+function renderDayEvents() {
+  const events = DB.get('events',{});
+  const dayEvs = events[selectedCalDate] || [];
+  const el = document.getElementById('day-events');
+  if(!dayEvs.length) { el.innerHTML = '<p style="color:var(--text3);font-size:12.5px">Подій немає</p>'; return; }
+  el.innerHTML = dayEvs.map(e => `
+    <div class="flex justify-between items-center" style="padding:7px 10px;background:var(--surface2);border-radius:8px;margin-bottom:6px;border:1px solid var(--border)">
+      <span style="font-size:13.5px;color:var(--text)">◈ ${e.text}</span>
+      <button class="btn-icon btn-sm" onclick="deleteEvent('${selectedCalDate}','${e.id}')" style="color:var(--danger)">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderUpcoming() {
+  const events = DB.get('events',{});
+  const todayDate = today();
+  const upcoming = Object.entries(events)
+    .filter(([d]) => d >= todayDate)
+    .flatMap(([d,evs]) => evs.map(e=>({...e,date:d})))
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .slice(0,5);
+  const el = document.getElementById('upcoming-events');
+  if(!upcoming.length) { el.innerHTML = '<p style="color:var(--text3);font-size:12.5px">Немає майбутніх подій</p>'; return; }
+  el.innerHTML = upcoming.map(e => `
+    <div class="flex gap10 items-center" style="padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);min-width:70px">${fmt(e.date)}</span>
+      <span style="font-size:13px;color:var(--text2)">${e.text}</span>
+    </div>
+  `).join('');
+}
+
+function calPrev() { calDate.setMonth(calDate.getMonth()-1); renderCalendar(); }
+function calNext() { calDate.setMonth(calDate.getMonth()+1); renderCalendar(); }
+
+// ══════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════
+function exportData() {
+  const data = {};
+  DB.tables.forEach(t => { data[t] = DB.get(t); });
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `aether-backup-${today()}.json`;
+  a.click();
+  toast('Дані експортовано ✓','success');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      DB.tables.forEach(t => { if(data[t]) DB.set(t, data[t]); });
+      renderDashboard(); renderTasks(); renderNotes(); renderHabits();
+      toast('Дані імпортовано ✓','success');
+    } catch { toast('Помилка імпорту файлу','error'); }
+  };
+  r.readAsText(file);
+}
+
+function clearAllData() {
+  if(!confirm('Ви впевнені? Всі дані будуть видалені назавжди.')) return;
+  DB.tables.forEach(t => localStorage.removeItem('aether_'+t));
+  location.reload();
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+// enter key on task input
+document.getElementById('task-title-input').addEventListener('keydown', e => { if(e.key==='Enter') addTask(); });
+
+// init date label
+const d = new Date();
+document.getElementById('selected-date-label').textContent = d.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+
+// init
+renderDashboard();
+renderTasks();
+renderNotes();
+updateTimerDisplay();
+selectCalDate(today());
+</script>
+</body>
+</html>
